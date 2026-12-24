@@ -13,4 +13,4 @@
 - Full view set: screenshot/*.png (24 views)
 - Icon: assets/images/artex-pocket.png (256x256)
 - prepublish_check.py: passed (2026-12-24)
-- Published at: pending czdev publish (2026-12-24)
+- Published at: PR submitted 2026-12-24 — https://github.com/CardputerZero/packages/pull/1925 (validate passed; first release awaits maintainer review)
