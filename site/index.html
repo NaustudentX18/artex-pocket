@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARTEX Pocket - pentest operations in your pocket on Cardputer Zero</title>
+  <meta name="description" content="ARTEX Pocket is an AGPL-3.0 operator console and field client for the self-hosted ARTEX platform on the M5Stack Cardputer Zero. Tasks, live activity, approval gate, findings, traffic, chat and reports on a 320x170 screen, plus onboard Wi-Fi scan, USB monitor-mode packet capture, BLE scan, nmap and capture sync to your ARTEX task.">
+  <meta name="theme-color" content="#070b10">
+  <link rel="icon" href="img/icon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:title" content="ARTEX Pocket - ARTEX operator console for Cardputer Zero">
+  <meta property="og:description" content="Full ARTEX control on a 320x170 screen: tasks, live SSE activity, approval gate, traffic and findings, plus field capture tools that sync back to your task.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://naustudentx18.github.io/artex-pocket/">
+  <meta property="og:image" content="https://naustudentx18.github.io/artex-pocket/img/01-dashboard.png">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="ARTEX Pocket home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        ARTEX POCKET
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#console">Console</a>
+        <a href="#field">Field mode</a>
+        <a href="#screens">Screens</a>
+        <a href="#safety">Safety</a>
+        <a href="#install">Install</a>
+      </nav>
+      <a class="btn btn-ghost btn-small" href="https://github.com/NaustudentX18/artex-pocket">GitHub</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Cardputer Zero app - ARTEX v0.7.2 - AGPL-3.0</p>
+          <h1 id="hero-title"><span class="grad">ARTEX Pocket</span></h1>
+          <p class="lede">Your <strong>ARTEX</strong> pentest runs don't need a laptop. ARTEX Pocket is a native 320x170 LVGL console that speaks ARTEX REST + SSE from the <strong>M5Stack Cardputer Zero</strong>: watch tasks and live activity, clear the approval gate, read findings and traffic, chat with the agent, save the report. Flip to <strong>Field mode</strong> and the same handheld scans Wi-Fi, sniffs frames on a USB monitor adapter, runs nmap and pushes captures back to the task.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#install">Install on Cardputer Zero <span class="arrow" aria-hidden="true">-&gt;</span></a>
+            <a class="btn btn-ghost" href="#screens">See the 320x170 screens</a>
+          </div>
+          <ul class="badges" aria-label="Project facts">
+            <li><b>0.1.0</b> rev1 release</li>
+            <li><b>119</b> host tests</li>
+            <li><b>24</b> rendered views</li>
+            <li><b>AGPL-3.0</b> open source</li>
+          </ul>
+          <p class="fine">Unofficial client for BaaRai/ARTEX. Not affiliated with M5Stack or ARTEX. The ARTEX server is yours: ARTEX Pocket never stores a password, keeps the JWT in a 0600 settings file and masks credential headers before showing traffic. The 2026-12-24 build passed host tests and a desktop render pass; on-device re-check was pending because the handheld was offline that day.</p>
+        </div>
+
+        <figure class="hero-shot">
+          <div class="screen">
+            <img src="img/01-dashboard.png" width="320" height="170" alt="ARTEX Pocket dashboard on Cardputer Zero: ENGINE exploring, TOKENS 21.6k, FINDINGS 1, tiles for Tasks, Approvals, Findings and Traffic">
+          </div>
+          <figcaption>Real 320x170 render - ARTEX Pocket dashboard</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="strip" aria-label="ARTEX Pocket at a glance">
+      <div class="wrap stats">
+        <div class="stat"><strong>9</strong><span>Console screens: dashboard, tasks, task workspace, approvals, findings, traffic, chat, report, LLM and system</span></div>
+        <div class="stat"><strong>6</strong><span>Field tools: onboard Wi-Fi scan, USB monitor capture, probe sniffer, BLE scan, nmap, capture sync</span></div>
+        <div class="stat"><strong>0</strong><span>Models on the device - inference stays on your llama-swap / LLM profiles; ARTEX Pocket only drives the API</span></div>
+        <div class="stat"><strong>119</strong><span>Host unit tests (no LVGL) covering DTOs, payload builders, masking, SSE parsing, process control and capture store</span></div>
+      </div>
+    </div>
+
+    <section class="section" id="why" aria-labelledby="why-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Why this app exists</p>
+          <h2 id="why-title">The approval gate belongs to the person holding the device</h2>
+          <p>ARTEX deliberately stops before risky steps and asks a human. Until now that human needed a browser. ARTEX Pocket puts the gate, the activity feed and the evidence in your hand, on hardware that fits in a pocket and runs on battery.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Approve from the field</h3>
+            <p>Pending requests show the tool input, the reason and a 0-100 risk gauge. One key denies, one allows, one toggles egress, one writes an allow rule. The decision is explicit, never a silent auto-approve.</p>
+          </article>
+          <article class="card">
+            <h3>Live, not polling</h3>
+            <p>Activity and chat steps stream over SSE with reconnect, backoff and Last-Event-ID resume. The task workspace keeps a bounded 200-entry ring, deduplicated by event id, with a cursor you can trust.</p>
+          </article>
+          <article class="card">
+            <h3>Built around the gate</h3>
+            <p>New tasks are created with explicit <code>turbo:false</code> and <code>target_gate:true</code>. Turbo needs a typed confirmation and is highlighted red in the hero. Coverage waivers require a reason and name the exact cells.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="console" aria-labelledby="console-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Phase 1 - operator console</p>
+          <h2 id="console-title">Full ARTEX control on 320x170</h2>
+          <p>Everything the web UI's high-traffic pages do, squeezed into an Obsidian Command chrome: metric tiles, card lists, tab strips, confirm sheets and monospace evidence.</p>
+        </div>
+        <div class="feature-grid">
+          <div class="feature">
+            <h4>Dashboard</h4>
+            <p>Engine mode, token usage, open findings and posture counts (ungated / turbo tasks) at a glance. Tiles jump straight to Tasks, Approvals, Findings, Traffic.</p>
+          </div>
+          <div class="feature">
+            <h4>Tasks &amp; workspace</h4>
+            <p>Hero card with goal, TURBO and GATE pills, goals met and token count. Work / Tools / Safety tabs: live activity, approvals, scope, coverage, goals, intents, pause / resume / extend / retarget / patch / delete.</p>
+          </div>
+          <div class="feature">
+            <h4>New task wizard</h4>
+            <p>Four-step stepper (Goal, Context, LLM, Safety) with an 80-character goal floor, profile picker and an explicit safety step showing the flags that will be sent.</p>
+          </div>
+          <div class="feature">
+            <h4>Approval gate</h4>
+            <p>Risk gauge 0-100, masked tool input, reason, risk reasons. Batch decide for selected requests. History and rules tabs read the intercept API.</p>
+          </div>
+          <div class="feature">
+            <h4>Findings</h4>
+            <p>Severity pills, filters, detail with description, evidence, traffic bindings, lineage, status/severity/verdict cycles, retest, deepen and markdown/JSON export saved 0600.</p>
+          </div>
+          <div class="feature">
+            <h4>Traffic</h4>
+            <p>Paged exchange list, both/request/response panes, headers masked before display (including JSON header objects and Basic/Bearer values), bodies clipped to a safe size.</p>
+          </div>
+          <div class="feature">
+            <h4>Chat</h4>
+            <p>Agent bubbles and step rows for the main session. Compose text, attach a capture, stop a running turn, see undelivered warnings when the agent is busy.</p>
+          </div>
+          <div class="feature">
+            <h4>LLM, system, report</h4>
+            <p>Profiles and pool JSON, skills / MCP / logs viewers, and the task report rendered from <code>/api/report</code> with save to file.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="field" aria-labelledby="field-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Phase 2 - field mode</p>
+          <h2 id="field-title">A pentest capture rig in the same handheld</h2>
+          <p>Field mode is gated behind an explicit authorization acknowledgement. Every capture is recorded in a manifest, written 0600 and can be uploaded to an ARTEX task with an automatic chat prompt asking the agent to analyze it.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Onboard Wi-Fi scan</h3>
+            <p><code>iw dev wlan0 scan</code> in managed mode with a live RSSI waterfall, SSID/security/channel/RSSI rows and CSV export. The uplink stays managed, always.</p>
+          </article>
+          <article class="card">
+            <h3>USB monitor + packet capture</h3>
+            <p>Only a USB wireless adapter can enter monitor mode, and the uplink is refused. Channel hopping follows <code>iw phy</code>; a tcpdump frame reader feeds mgmt/data/ctrl/beacon bars and an RSSI trace. Stop restores managed mode and sweeps the process group.</p>
+          </article>
+          <article class="card">
+            <h3>Probe sniffer, BLE, nmap</h3>
+            <p>802.11 probe request capture with SSID keyword notes, <code>btmgmt find</code> BLE observations and a strictly validated nmap target (IPv4, IPv6, CIDR, range, hostname) with top-ports or full preset and XML parse to CSV.</p>
+          </article>
+          <article class="card">
+            <h3>Capture sync</h3>
+            <p>Captures list with synced/pending state. Sync pushes assets, scope, traffic (masked) and a chunked upload; the chat prompt asks ARTEX to analyze the file within scope. All bodies are shown as a summary first.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="screens" aria-labelledby="screens-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Rendered from the real app</p>
+          <h2 id="screens-title">Every view at 320x170</h2>
+          <p>One script renders all 24 views from the desktop build with demo fixtures, no network and no X server. These are the store screenshots.</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot wide">
+            <img src="img/01-dashboard.png" width="320" height="170" alt="Dashboard with ENGINE exploring, TOKENS 21.6k, FINDINGS 1 and four tiles" loading="lazy">
+            <figcaption>Dashboard - metric strip and tiles</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/02-task.png" width="320" height="170" alt="Task 7 hero with goal, TURBO OFF, GATE ON, goals 1/3 and 18.4k tokens, Work/Tools/Safety tabs" loading="lazy">
+            <figcaption>Task workspace - hero, tabs, activity</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/03-approval.png" width="320" height="170" alt="Approval 41 with risk gauge 72 high, masked command JSON, reason and risk reasons" loading="lazy">
+            <figcaption>Approval gate - risk gauge and tool input</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/04-finding.png" width="320" height="170" alt="Finding 12 directory listing enabled, severity medium, status open, verified, summary and evidence" loading="lazy">
+            <figcaption>Finding detail - evidence and status</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/activity.png" width="320" height="170" alt="Live activity stream for task 7 with planner, worker and approval rows" loading="lazy">
+            <figcaption>Activity stream - live SSE</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/chat.png" width="320" height="170" alt="Chat for task 7 with agent bubbles and an approval step row" loading="lazy">
+            <figcaption>Chat - bubbles and steps</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/traffic-detail.png" width="320" height="170" alt="Traffic exchange 101 with masked request headers" loading="lazy">
+            <figcaption>Traffic detail - masked headers</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/new-task.png" width="320" height="170" alt="New task wizard stepper with goal, context, LLM and safety steps" loading="lazy">
+            <figcaption>New task wizard</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/field-monitor.png" width="320" height="170" alt="Field monitor HUD with RSSI waterfall and mgmt/data/ctrl/beacon bars" loading="lazy">
+            <figcaption>Field - monitor capture HUD</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/field-wifi-scan.png" width="320" height="170" alt="Field Wi-Fi scan with RSSI bars and strong/mid/weak counts" loading="lazy">
+            <figcaption>Field - Wi-Fi scan</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/field-nmap.png" width="320" height="170" alt="Field nmap scan result rows" loading="lazy">
+            <figcaption>Field - nmap scan</figcaption>
+          </figure>
+          <figure class="shot wide">
+            <img src="img/approvals.png" width="320" height="170" alt="Approvals list with Pending, History and Rules tabs" loading="lazy">
+            <figcaption>Approvals list</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="safety" aria-labelledby="safety-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Guardrails, not vibes</p>
+          <h2 id="safety-title">What the app refuses to do</h2>
+        </div>
+        <div class="two-col">
+          <ul class="checks">
+            <li><strong>No silent turbo.</strong> Create-task bodies always carry explicit <code>turbo</code> and <code>target_gate</code>; turbo needs a typed confirmation.</li>
+            <li><strong>No monitor mode on the uplink.</strong> Only a USB wireless adapter is a candidate; the default-route interface is refused.</li>
+            <li><strong>No leaked credentials.</strong> Header objects are masked at the JSON key level before display; raw header lines mask Authorization, Cookie, Set-Cookie, X-Api-Key and Basic/Bearer values.</li>
+            <li><strong>No password on disk.</strong> Only the JWT is saved, and the settings file is created 0600 from the first byte.</li>
+            <li><strong>No shell.</strong> Every external command is argv-only, runs through <code>sudo -n --</code>, and has its own process group so a stop sweeps the tree.</li>
+            <li><strong>No unbounded reads.</strong> HTTP, upload and process output are capped; SSE frames and cursors are bounded.</li>
+          </ul>
+          <div class="note">
+            <h3>Honest status</h3>
+            <p><strong>Verified on the 2026-12-23 build:</strong> installed on FogoPuter, live dashboard, task workspace, approval gate, Wi-Fi scan on wlan0, monitor capture on wlan1 (adapter restored), probe sniffer, BLE, nmap top-20, task create/pause/delete through the API.</p>
+            <p><strong>Not yet verified:</strong> field Sync/push-assets and the voice upload path were not driven live on the device. The 2026-12-24 fix build passed 119 host tests and a desktop render pass but the handheld was offline for an on-device re-check. A first store release is still awaiting maintainer review.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Get it running</p>
+          <h2 id="install-title">Install on Cardputer Zero</h2>
+          <p>The .deb installs the binary, the APPLaunch entry and the bundled fonts. You need an ARTEX server reachable from the handheld (a Tailscale IP is the usual setup) and an ARTEX username and password.</p>
+        </div>
+        <div class="install-grid">
+          <div class="code-card">
+            <h3>From a release</h3>
+            <pre><code># download the arm64 .deb from Releases, then on the device
+sudo dpkg -i artex-pocket_0.1.0_rev1_arm64.deb
+systemctl --user restart APPLaunch.service</code></pre>
+          </div>
+          <div class="code-card">
+            <h3>Build from source</h3>
+            <pre><code>cpz-cmake --preset linux-x86-64
+cpz-cmake --build --preset linux-x86-64-rel
+./scripts/run-tests.sh          # 119 host tests
+./scripts/make-screenshots.sh   # 24 views + 4 store shots
+cpz-cmake --preset cp0-cross
+cpz-cmake --build --preset cp0-cross-rel
+cpack --preset cp0-cross-deb    # dist/artex-pocket_0.1.0_rev1_arm64.deb</code></pre>
+          </div>
+          <div class="step-card">
+            <h3>First run</h3>
+            <ol>
+              <li>Open <strong>ARTEX Pocket</strong> from APPLaunch.</li>
+              <li>Set Server URL (e.g. <code>http://100.x.x.x:8787</code>) and username.</li>
+              <li>Log in. The JWT is stored 0600 in <code>~/.config/artex-pocket/settings.conf</code>.</li>
+              <li>Pick a task, then open the Safety tab for the approval gate.</li>
+              <li>Field mode asks for an authorization acknowledgement before any capture tool opens.</li>
+            </ol>
+          </div>
+        </div>
+        <p class="fine center">Keys: arrows / F-X move, Enter open, Esc back. On the device the Cardputer keypad maps to the same actions.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> ARTEX POCKET</a>
+        <p class="fine">An operator console and field client for <a href="https://github.com/BaaRai/ARTEX">BaaRai/ARTEX</a>, built for the M5Stack Cardputer Zero. AGPL-3.0-only. Not affiliated with M5Stack or the ARTEX project.</p>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/NaustudentX18/artex-pocket">Source on GitHub</a></li>
+          <li><a href="https://github.com/NaustudentX18/artex-pocket/releases">Releases</a></li>
+          <li><a href="https://github.com/NaustudentX18/artex-pocket/blob/main/LICENSE">License (AGPL-3.0)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Docs</h4>
+        <ul>
+          <li><a href="https://github.com/NaustudentX18/artex-pocket/blob/main/README.md">README</a></li>
+          <li><a href="https://github.com/NaustudentX18/artex-pocket/blob/main/docs/AUDIT-2026-12-24.md">Audit and fix list</a></li>
+          <li><a href="https://github.com/NaustudentX18/artex-pocket/blob/main/docs/RESEARCH.md">ARTEX API notes</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
