@@ -1,0 +1,16 @@
+{
+  "id": "f-1",
+  "name": "Reflected XSS in search",
+  "vulnclass": "xss",
+  "severity": "medium",
+  "status": "open",
+  "report_state": "draft",
+  "verification_status": "confirmed",
+  "poe_level": "full",
+  "summary": "Search reflects input without encoding",
+  "description": "The search parameter is reflected in the response body.",
+  "task_id": "7",
+  "asset": "https://example.com",
+  "evidence": ["request 1", {"note": "screenshot", "path": "evidence/xss.png"}],
+  "confidence": 0.85
+}

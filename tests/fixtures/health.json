@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "service": "artex",
+  "version": "0.7.2",
+  "build": {"commit": "abc123", "date": "2026-12-20"},
+  "isolation": {"mode": "sandbox", "reason": "network policy"}
+}

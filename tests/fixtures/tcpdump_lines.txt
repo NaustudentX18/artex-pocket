@@ -1,0 +1,15 @@
+tcpdump: listening on wlan1, link-type IEEE802_11_RADIO (802.11 plus radiotap header), snapshot length 262144 bytes
+12:00:01.100000 1.0 Mb/s 2412 MHz -45 dBm signal: SA:aa:bb:cc:00:00:01 DA:ff:ff:ff:ff:ff:ff BSSID:aa:bb:cc:00:00:01 Beacon (CoffeeHouse Guest)
+12:00:01.200000 1.0 Mb/s 2412 MHz -52 dBm signal: SA:de:ad:be:ef:00:01 DA:ff:ff:ff:ff:ff:ff BSSID:ff:ff:ff:ff:ff:ff Probe Request (LabNet-5G)
+12:00:01.250000 1.0 Mb/s 2412 MHz -60 dBm signal: SA:de:ad:be:ef:00:02 DA:ff:ff:ff:ff:ff:ff BSSID:ff:ff:ff:ff:ff:ff Probe Request ()
+12:00:01.300000 1.0 Mb/s 5180 MHz -61 dBm signal: SA:aa:bb:cc:00:00:02 DA:de:ad:be:ef:00:01 BSSID:aa:bb:cc:00:00:02 DeAuthentication (reason 2)
+12:00:01.400000 6.0 Mb/s 5180 MHz -63 dBm signal: SA:de:ad:be:ef:00:01 DA:aa:bb:cc:00:00:02 BSSID:aa:bb:cc:00:00:02 Association Request (LabNet-5G)
+12:00:01.500000 54.0 Mb/s 5180 MHz -64 dBm signal: SA:de:ad:be:ef:00:01 DA:aa:bb:cc:00:00:02 BSSID:aa:bb:cc:00:00:02 QoS Data
+12:00:01.600000 1.0 Mb/s 2412 MHz -70 dBm signal: BSSID:aa:bb:cc:00:00:01 RA:aa:bb:cc:00:00:01 ACK
+12:00:01.700000 1.0 Mb/s 2412 MHz -55 dBm signal: SA:de:ad:be:ef:00:01 DA:ff:ff:ff:ff:ff:ff BSSID:ff:ff:ff:ff:ff:ff Probe Request (LabNet-5G)
+12:00:01.800000 1.0 Mb/s 2412 MHz -58 dBm signal: SA:aa:bb:cc:00:00:03 DA:ff:ff:ff:ff:ff:ff BSSID:aa:bb:cc:00:00:03 Beacon (Public Auth Data)
+12:00:02.000000 1.0 Mb/s 2412 MHz -50 dBm signal: SA:aa:bb:cc:00:00:04 DA:ff:ff:ff:ff:ff:ff BSSID:aa:bb:cc:00:00:04 Reassociation Response
+12:00:02.100000 1.0 Mb/s 2412 MHz -40 dBm signal: SA:aa:bb:cc:00:00:09 DA:ff:ff:ff:ff:ff:ff BSSID:aa:bb:cc:00:00:09 Unknown Frame (0x2f)
+10 packets captured
+10 packets received by filter
+0 packets dropped by kernel

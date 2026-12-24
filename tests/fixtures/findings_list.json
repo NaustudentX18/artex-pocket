@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "id": "f-1",
+      "name": "Reflected XSS in search",
+      "vulnclass": "xss",
+      "severity": "medium",
+      "status": "open",
+      "report_state": "draft",
+      "verification_status": "confirmed",
+      "poe_level": "full",
+      "summary": "Search reflects input without encoding",
+      "description": "",
+      "task_id": "7",
+      "asset": "https://example.com",
+      "evidence": [{"type": "screenshot", "path": "uploads/xss.png"}],
+      "confidence": 0.85
+    },
+    {
+      "id": "f-2",
+      "name": "Missing HSTS",
+      "vulnclass": "misc",
+      "severity": "low",
+      "status": "open",
+      "report_state": "none",
+      "verification_status": "unverified",
+      "poe_level": "partial",
+      "summary": "HSTS header absent",
+      "description": "",
+      "task_id": "7",
+      "asset": "https://example.com",
+      "evidence": [],
+      "confidence": 0.5
+    }
+  ],
+  "total": 2,
+  "page": 1,
+  "page_size": 20
+}

@@ -1,0 +1,30 @@
+{
+  "pending": [
+    {
+      "id": "p-1",
+      "task_id": "7",
+      "agent_name": "recon",
+      "tool_name": "nmap",
+      "tool_input": {"command": "nmap -sV 10.0.0.5", "args": ["-sV", "10.0.0.5"]},
+      "status": "pending",
+      "reason": "new target host",
+      "risk": {"score": 72, "level": "high", "reasons": ["network scan", "new host"]},
+      "decision_source": "",
+      "decided_by": "",
+      "created_at": "2026-12-23T10:01:00Z"
+    },
+    {
+      "id": "p-2",
+      "task_id": "9",
+      "agent_name": "web",
+      "tool_name": "http",
+      "tool_input": {"url": "https://example.com/admin"},
+      "status": "pending",
+      "reason": "admin path",
+      "risk": {"score": 20, "level": "low", "reasons": []},
+      "decision_source": "always-allow",
+      "decided_by": "",
+      "created_at": "2026-12-23T10:02:00Z"
+    }
+  ]
+}

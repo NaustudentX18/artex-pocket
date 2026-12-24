@@ -1,0 +1,41 @@
+Wiphy phy1
+	max # scan SSIDs: 4
+	max scan IEs length: 2304 bytes
+	max # sched scan SSIDs: 0
+	Retry short limit: 7
+	Retry long limit: 4
+	Coverage class: 0 (min -80 dBm)
+	Device supports AP-side u-APSD.
+	Supported interface modes:
+		 * IBSS
+		 * managed
+		 * AP
+		 * monitor
+	Band 1:
+		Capabilities: 0x19ef
+			RX LDPC: 0x0
+			HT20/HT40
+		Frequencies:
+			* 2412 MHz [1] (20.0 dBm)
+			* 2417 MHz [2] (20.0 dBm)
+			* 2422 MHz [3] (20.0 dBm)
+			* 2437 MHz [6] (20.0 dBm)
+			* 2462 MHz [11] (20.0 dBm)
+			* 2484 MHz [14] (20.0 dBm) (disabled)
+	Band 2:
+		Capabilities: 0x19ef
+		Frequencies:
+			* 5180 MHz [36] (23.0 dBm)
+			* 5200 MHz [40] (23.0 dBm)
+			* 5745 MHz [149] (30.0 dBm)
+			* 5825 MHz [165] (30.0 dBm) (disabled)
+	Band 3:
+		Capabilities: 0x19ef
+		Frequencies:
+			* 5955 MHz [1] (20.0 dBm)
+			* 6175 MHz [45] (20.0 dBm)
+	Supported commands:
+		 * new_interface
+		 * set_interface
+		 * scan
+		 * set_channel

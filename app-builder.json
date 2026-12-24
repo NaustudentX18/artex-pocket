@@ -1,0 +1,18 @@
+{
+  "app_name": "ARTEX Pocket",
+  "package_name": "artex-pocket",
+  "version": "0.1.0",
+  "description": "ARTEX operator console for Cardputer Zero",
+  "store": {
+    "summary": "Full ARTEX pentest control from Cardputer Zero",
+    "description": "Operator console for a self-hosted ARTEX server: tasks, live activity, approval gate, findings and evidence, traffic, chat and reports, with field capture tools.",
+    "categories": ["Security", "System Tools"],
+    "screenshots": ["screenshot/01-dashboard.png", "screenshot/02-task.png", "screenshot/03-approval.png", "screenshot/04-finding.png"],
+    "icon": "assets/images/artex-pocket.png",
+    "license": "AGPL-3.0-only",
+    "source_repo": "https://github.com/NaustudentX18/artex-pocket",
+    "author": {"github": "NaustudentX18", "display_name": "NaustudentX18"},
+    "share_code": "ARTX",
+    "permissions": {"camera": false, "microphone": false, "imu": false, "network": true, "additional_hardware": true, "background_service": false, "external_display": false}
+  }
+}

@@ -1,0 +1,8 @@
+Discovery started
+hci0 dev_found: A4:C1:38:12:34:56 type LE Public rssi -67 flags 0x0004
+name Tile Mate
+hci0 dev_found: 5C:F3:70:AA:BB:CC type LE Random rssi -82 flags 0x0000
+hci0 dev_found: 00:1A:7D:DA:71:13 type BR/EDR rssi -55 flags 0x0000 name Living Room Speaker
+hci0 dev_found: A4:C1:38:12:34:56 type LE Public rssi -61 flags 0x0004
+hci0 name: 5C:F3:70:AA:BB:CC
+Discovery stopped

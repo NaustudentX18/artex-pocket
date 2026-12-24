@@ -1,0 +1,75 @@
+BSS 00:11:22:33:44:55(on wlan0)
+	TSF: 123456789 usec (0d, 00:02:03)
+	freq: 2412
+	beacon interval: 100 TUs
+	capability: ESS ShortSlotTime (0x0401)
+	signal: -42.00 dBm
+	last seen: 0 ms ago
+	Information elements from Probe Request frame:
+	SSID: CoffeeHouse Guest
+	Supported rates: 1.0* 2.0* 5.5* 11.0*
+	DS Parameter set: channel 1
+BSS 00:11:22:33:44:66(on wlan0)
+	TSF: 223456789 usec (0d, 00:03:43)
+	freq: 5180
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -55.00 dBm
+	last seen: 120 ms ago
+	SSID: LabNet-5G
+	Supported rates: 6.0* 9.0* 12.0* 18.0*
+	BSS Load:
+		 * station count: 3
+		 * channel utilisation: 12/255
+		 * available admission capacity: 31250 [*32us]
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC (0x000c)
+BSS 00:11:22:33:44:77(on wlan0)
+	freq: 5745
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x1411)
+	signal: -67.00 dBm
+	SSID: SecureMesh
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: SAE
+		 * Capabilities: 16-PTKSA-RC 1-GTKSA-RC (0x000c)
+BSS 00:11:22:33:44:88(on wlan0)
+	freq: 2437
+	beacon interval: 100 TUs
+	capability: ESS ShortSlotTime (0x0401)
+	signal: -71.00 dBm
+	SSID: PrinterSetup
+	WPS:	 * Version: 1.0
+		 * Wi-Fi Protected Setup State: 2 (Configured)
+		 * AP setup locked: 0x00
+BSS 00:11:22:33:44:99(on wlan0)
+	freq: 2462
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -80.00 dBm
+	SSID: OldRouter
+	Supported rates: 1.0* 2.0* 5.5* 11.0*
+BSS 00:11:22:33:44:aa(on wlan0)
+	freq: 2422
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	signal: -60.00 dBm
+	SSID:
+	RSN:	 * Version: 1
+		 * Group cipher: CCMP
+		 * Pairwise ciphers: CCMP
+		 * Authentication suites: PSK
+BSS 00:11:22:33:44:bb(on wlan0)
+	TSF: 323456789 usec (0d, 00:05:23)
+	beacon interval: 100 TUs
+	capability: ESS Privacy ShortSlotTime (0x0411)
+	SSID: NoSignalReported
+BSS not-a-mac-address(on wlan0)
+	freq: 2412
+	signal: -30.00 dBm
+	SSID: MalformedBlock

@@ -1,0 +1,7 @@
+{
+  "items": [
+    {"id": "a-1", "kind": "log", "session": "main", "text": "started", "detail": "", "created_at": 1766484000, "seq": 1},
+    {"id": "a-2", "kind": "llm", "session": "plan", "text": "planning step", "detail": "{}", "created_at": 1766484001, "seq": 2}
+  ],
+  "cursor": "a-2"
+}

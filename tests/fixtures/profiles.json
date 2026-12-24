@@ -1,0 +1,36 @@
+{
+  "profiles": [
+    {
+      "id": 2,
+      "name": "primary",
+      "format": "openai",
+      "model": "qwen4",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "context_window_k": 128,
+      "thinking_type": "disabled",
+      "reasoning_effort": "",
+      "streaming": true,
+      "max_tokens": 4096,
+      "request_timeout_seconds": 120,
+      "priority": 1,
+      "pool_exclude": false,
+      "is_default": true
+    },
+    {
+      "id": 3,
+      "name": "fallback",
+      "format": "anthropic",
+      "model": "claude",
+      "base_url": "",
+      "context_window_k": 200,
+      "thinking_type": "",
+      "reasoning_effort": "high",
+      "streaming": false,
+      "max_tokens": 8192,
+      "request_timeout_seconds": 60,
+      "priority": 2,
+      "pool_exclude": true,
+      "active": false
+    }
+  ]
+}

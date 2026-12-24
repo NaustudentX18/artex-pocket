@@ -1,0 +1,16 @@
+ARTEX Pocket
+Copyright (C) 2026 NaustudentX18
+License: AGPL-3.0-only (see LICENSE)
+
+Reuses patterns/code from Threat Matrix (MIT), Copyright NaustudentX18:
+- src/platform/linux_input.{h,cpp} (evdev keyboard mapping, long-press handling)
+- CMake/LVGL/packaging structure derived from CardputerZero/Template (MIT, M5Stack Technology CO LTD)
+
+Third-party:
+- cJSON 1.7.19 (MIT) - third_party/cjson/
+- LVGL 9.5.0 (MIT)
+- libcurl (curl license) linked dynamically
+- Phosphor-Fill icon font (MIT) subset generated into src/view/fonts_icons_*.c
+- Noto Sans Mono (OFL) subset generated into src/view/fonts_mono_*.c
+
+ARTEX (BaaRai/ARTEX, AGPL-3.0) is a separate server this client talks to over HTTP.
