@@ -518,6 +518,7 @@ Ui::Ui(viewmodel::AppViewModel& vm) : vm_(vm) {
 }
 
 Ui::~Ui() {
+    field_join_job();
     field_stop_tool();
     if (root_ && lv_obj_is_valid(root_)) {
         lv_obj_delete(root_);
@@ -737,7 +738,7 @@ void Ui::render_field_hud() {
                                : scan                 ? "networks"
                                                       : "results";
             status_text = "done: " + std::to_string(count) + " " + unit;
-        } else if (field_running_) {
+        } else if (field_running_ || job_) {
             status_text = "scanning";
         } else {
             status_text = "idle";
@@ -3207,16 +3208,35 @@ void Ui::stop_voice() {
         render();
         return;
     }
-    const auto result = platform::upload_capture_and_chat(
-        settings.server_url, settings.token, task_id(), voice_temp_path_, "voice",
-        "voice.wav", true);
-    note_ = result.ok ? "voice sent" : "voice failed";
-    if (!result.ok) vm_.set_error(note_);
+    if (job_) {
+        return;  // another upload is already running
+    }
+    // Upload on a worker thread; the result lands in on_tick() like any field job.
+    field_join_job();
+    job_ = std::make_unique<FieldJob>();
+    job_->kind = "voice";
+    note_ = "sending voice..";
     render();
+    const std::string server = settings.server_url;
+    const std::string token = settings.token;
+    const std::string task = task_id();
+    const std::string path = voice_temp_path_;
+    job_thread_ = std::thread([this, server, token, task, path] {
+        auto result = platform::upload_capture_and_chat(server, token, task, path, "voice",
+                                                        "voice.wav", true);
+        std::lock_guard<std::mutex> lock(job_mutex_);
+        if (!job_) return;
+        job_->ok = result.ok;
+        job_->error = result.error;
+        job_done_ = true;
+    });
 }
 
 void Ui::on_tick() {
     vm_.drain();
+    if (job_) {
+        field_apply_job_result();
+    }
     if (voice_recording_ && voice_proc_ && !voice_proc_->running()) {
         stop_voice();
     }
@@ -3341,6 +3361,7 @@ void Ui::field_push_assets() {
 }
 
 void Ui::field_open_tool(const std::string& kind) {
+    field_join_job();
     field_kind_ = kind;
     field_status_ = "idle";
     field_iface_.clear();
@@ -3451,10 +3472,266 @@ void Ui::field_poll_tool() {
     }
 }
 
+void Ui::field_join_job() {
+    if (job_thread_.joinable()) {
+        job_thread_.join();
+    }
+    job_.reset();
+    job_done_ = false;
+}
+
+// Called from on_tick() on the LVGL thread: joins a finished worker and
+// applies its result to the UI state. Safe to call every tick.
+void Ui::field_apply_job_result() {
+    if (!job_) {
+        return;
+    }
+    FieldJob result;
+    bool done = false;
+    {
+        std::lock_guard<std::mutex> lock(job_mutex_);
+        done = job_done_;
+        if (!done) {
+            if (job_->progress >= 0) {
+                field_status_ = "uploading.. " + std::to_string(job_->progress) + "%";
+                note_ = field_status_;
+                render();
+            }
+            return;
+        }
+        result = *job_;
+    }
+    field_join_job();
+
+    if (result.kind == "wifi_scan") {
+        std::string err;
+        if (!result.error.empty() && result.wifi_rows.empty()) {
+            field_status_ = "error: " + result.error;
+            render();
+            return;
+        }
+        field_wifi_rows_ = result.wifi_rows;
+        field_lines_.clear();
+        field_trace_.clear();
+        for (const auto& r : result.wifi_rows) {
+            field_trace_.push_back(r.rssi_dbm);
+            std::ostringstream line;
+            line << r.ssid << " (" << r.bssid << ") ch" << r.channel << " " << r.rssi_dbm
+                 << "dBm " << r.security;
+            field_lines_.push_back(line.str());
+        }
+        if (!result.capture_path.empty() && result.capture_path.rfind("csv export failed", 0) != 0) {
+            field_result_note_ = result.capture_path;
+            field_record_capture(result.capture_path, "wifi", "scan");
+        } else if (!result.capture_path.empty()) {
+            field_result_note_ = result.capture_path;
+        }
+        field_status_ = "done: " + std::to_string(result.wifi_rows.size()) + " networks";
+        render();
+        return;
+    }
+    if (result.kind == "ble") {
+        if (!result.error.empty() && result.ble_rows.empty()) {
+            field_status_ = "error: " + result.error;
+            render();
+            return;
+        }
+        field_lines_.clear();
+        field_trace_.clear();
+        for (const auto& r : result.ble_rows) {
+            field_trace_.push_back(r.rssi);
+            std::ostringstream line;
+            line << r.mac << " " << (r.name.empty() ? "(unnamed)" : r.name) << " rssi " << r.rssi
+                 << " " << r.flags;
+            field_lines_.push_back(line.str());
+        }
+        if (!result.capture_path.empty()) {
+            field_result_note_ = result.capture_path;
+            field_record_capture(result.capture_path, "ble", "scan");
+        }
+        field_status_ = "done: " + std::to_string(result.ble_rows.size()) + " devices";
+        render();
+        return;
+    }
+    if (result.kind == "nmap") {
+        if (!result.error.empty() && result.nmap_hosts.empty()) {
+            field_status_ = "error: " + result.error;
+            render();
+            return;
+        }
+        field_nmap_hosts_ = result.nmap_hosts;
+        field_lines_.clear();
+        for (const auto& host : result.nmap_hosts) {
+            std::ostringstream line;
+            line << host.addr;
+            for (const auto& h : host.hostnames) line << " (" << h << ")";
+            line << ":";
+            for (const auto& p : host.open_ports) line << " " << p.port << "/" << p.service;
+            field_lines_.push_back(line.str());
+        }
+        if (!result.capture_path.empty()) {
+            field_result_note_ = result.capture_path;
+            field_record_capture(result.capture_path, "nmap", "scan");
+        }
+        field_status_ = "done: " + std::to_string(result.nmap_hosts.size()) + " hosts";
+        render();
+        return;
+    }
+    if (result.kind == "upload") {
+        const std::string task = task_id();
+        if (result.ok || result.uploaded_only) {
+            platform::CaptureStore store(platform::captures_dir());
+            if (field_capture_selected_ >= 0 && field_capture_selected_ < static_cast<int>(field_captures_.size())) {
+                store.update_synced(field_captures_[static_cast<size_t>(field_capture_selected_)].id, true, task, nullptr);
+            }
+            vm_.refresh_tasks();
+            vm_.refresh_pending();
+        }
+        if (!result.ok) {
+            if (result.uploaded_only) {
+                note_ = short_text(result.attachment_name, 18) + " uploaded; chat failed";
+            } else {
+                vm_.set_error("upload failed: " + short_text(result.error, 60));
+            }
+        } else {
+            note_ = short_text(result.attachment_name, 20) + " uploaded; chat sent";
+        }
+        render();
+        return;
+    }
+    if (result.kind == "voice") {
+        note_ = result.ok ? "voice sent" : "voice failed";
+        if (!result.ok) vm_.set_error(note_);
+        render();
+        return;
+    }
+}
+
+void Ui::field_start_wifi_scan() {
+    field_join_job();
+    job_ = std::make_unique<FieldJob>();
+    job_->kind = "wifi_scan";
+    field_status_ = "scanning wlan0..";
+    render();
+    job_thread_ = std::thread([this] {
+        std::string err;
+        auto rows = platform::scan_wifi("wlan0", true, &err);
+        std::string note;
+        if (!err.empty() && rows.empty()) {
+            note = "error: " + err;
+        } else {
+            platform::CaptureStore store(platform::captures_dir());
+            std::string path = store.new_capture_path("wifi", "scan", "csv", &err);
+            if (!path.empty() && platform::export_wifi_csv(path, rows, &err)) {
+                note = path;
+            } else {
+                note = "csv export failed: " + err;
+            }
+        }
+        std::lock_guard<std::mutex> lock(job_mutex_);
+        if (!job_) return;
+        job_->wifi_rows = rows;
+        job_->capture_path = note;
+        job_->error = err;
+        job_->ok = !rows.empty();
+        job_done_ = true;
+    });
+}
+
+void Ui::field_start_ble_scan() {
+    field_join_job();
+    job_ = std::make_unique<FieldJob>();
+    job_->kind = "ble";
+    field_status_ = "scanning BLE (8s)..";
+    render();
+    job_thread_ = std::thread([this] {
+        std::string err;
+        auto rows = platform::scan_ble(8000, &err);
+        std::string note;
+        if (!err.empty() && rows.empty()) {
+            note = "error: " + err;
+        } else {
+            platform::CaptureStore store(platform::captures_dir());
+            std::string path = store.new_capture_path("ble", "scan", "csv", &err);
+            if (!path.empty() && platform::export_ble_csv(path, rows, &err)) {
+                note = path;
+            }
+        }
+        std::lock_guard<std::mutex> lock(job_mutex_);
+        if (!job_) return;
+        job_->ble_rows = rows;
+        job_->capture_path = note;
+        job_->error = err;
+        job_->ok = !rows.empty();
+        job_done_ = true;
+    });
+}
+
+void Ui::field_start_nmap_scan(const std::string& target) {
+    field_join_job();
+    job_ = std::make_unique<FieldJob>();
+    job_->kind = "nmap";
+    field_status_ = "running nmap on " + target + "..";
+    render();
+    job_thread_ = std::thread([this, target] {
+        std::string err;
+        auto hosts = platform::run_nmap(target, "top100", &err);
+        std::string note;
+        if (hosts.empty() && !err.empty()) {
+            note = "error: " + err;
+        } else {
+            platform::CaptureStore store(platform::captures_dir());
+            std::string path = store.new_capture_path("nmap", "scan", "csv", &err);
+            if (!path.empty()) {
+                platform::export_nmap_csv(path, hosts, &err);
+                note = path;
+            }
+        }
+        std::lock_guard<std::mutex> lock(job_mutex_);
+        if (!job_) return;
+        job_->nmap_hosts = hosts;
+        job_->capture_path = note;
+        job_->error = err;
+        job_->ok = !hosts.empty();
+        job_done_ = true;
+    });
+}
+
+void Ui::field_start_upload(const std::string& task, const std::string& path,
+                            const std::string& name) {
+    field_join_job();
+    job_ = std::make_unique<FieldJob>();
+    job_->kind = "upload";
+    field_status_ = "uploading " + name + "..";
+    render();
+    const auto settings = vm_.settings();
+    job_thread_ = std::thread([this, settings, task, path, name] {
+        platform::UploadCallbacks callbacks;
+        callbacks.on_progress = [this](int percent) {
+            std::lock_guard<std::mutex> lock(job_mutex_);
+            if (job_) job_->progress = percent;
+        };
+        auto result = platform::upload_capture_and_chat(settings.server_url, settings.token, task,
+                                                        path, "field_capture", name, true, callbacks);
+        std::lock_guard<std::mutex> lock(job_mutex_);
+        if (!job_) return;
+        job_->ok = result.ok;
+        job_->uploaded_only = !result.ok && !result.attachment_json.empty();
+        job_->attachment_name = name;
+        job_->error = result.error;
+        job_done_ = true;
+    });
+}
+
 void Ui::field_toggle_tool() {
     if (field_running_) {
         field_stop_tool();
         render();
+        return;
+    }
+    if (job_) {
+        // A background scan/upload is already in flight; ignore the key so
+        // the user cannot stack jobs. Esc leaves the screen.
         return;
     }
     vm_.clear_error();
@@ -3462,63 +3739,12 @@ void Ui::field_toggle_tool() {
     platform::CaptureStore store(platform::captures_dir());
 
     if (field_kind_ == "wifi_scan") {
-        std::string err;
-        field_status_ = "scanning wlan0..";
-        render();
-        auto rows = platform::scan_wifi("wlan0", true, &err);
-        if (!err.empty() && rows.empty()) {
-            field_status_ = "error: " + err;
-            render();
-            return;
-        }
-        field_wifi_rows_ = rows;
-        field_lines_.clear();
-        field_trace_.clear();
-        for (const auto& r : rows) {
-            field_trace_.push_back(r.rssi_dbm);
-            std::ostringstream line;
-            line << r.ssid << " (" << r.bssid << ") ch" << r.channel << " " << r.rssi_dbm
-                 << "dBm " << r.security;
-            field_lines_.push_back(line.str());
-        }
-        std::string path = store.new_capture_path("wifi", "scan", "csv", &err);
-        if (!path.empty() && platform::export_wifi_csv(path, rows, &err)) {
-            field_result_note_ = path;
-            field_record_capture(path, "wifi", "scan");
-        } else {
-            field_result_note_ = "csv export failed: " + err;
-        }
-        field_status_ = "done: " + std::to_string(rows.size()) + " networks";
-        render();
+        field_start_wifi_scan();
         return;
     }
 
     if (field_kind_ == "ble") {
-        std::string err;
-        field_status_ = "scanning BLE (8s)..";
-        render();
-        auto rows = platform::scan_ble(8000, &err);
-        if (!err.empty() && rows.empty()) {
-            field_status_ = "error: " + err;
-            render();
-            return;
-        }
-        field_lines_.clear();
-        field_trace_.clear();
-        for (const auto& r : rows) {
-            field_trace_.push_back(r.rssi);
-            std::ostringstream line;
-            line << r.mac << " " << (r.name.empty() ? "(unnamed)" : r.name) << " rssi " << r.rssi << " " << r.flags;
-            field_lines_.push_back(line.str());
-        }
-        std::string err2;
-        std::string path = store.new_capture_path("ble", "scan", "csv", &err2);
-        if (!path.empty() && platform::export_ble_csv(path, rows, &err2)) {
-            field_result_note_ = path;
-            field_record_capture(path, "ble", "scan");
-        }
-        field_status_ = "done: " + std::to_string(rows.size()) + " devices";
-        render();
+        field_start_ble_scan();
         return;
     }
 
@@ -3540,33 +3766,7 @@ void Ui::field_toggle_tool() {
             });
             return;
         }
-        std::string err;
-        field_status_ = "running nmap on " + field_target_ + "..";
-        render();
-        field_nmap_hosts_ = platform::run_nmap(field_target_, "top100", &err);
-        if (field_nmap_hosts_.empty() && !err.empty()) {
-            field_status_ = "error: " + err;
-            render();
-            return;
-        }
-        field_lines_.clear();
-        for (const auto& host : field_nmap_hosts_) {
-            std::ostringstream line;
-            line << host.addr;
-            for (const auto& h : host.hostnames) line << " (" << h << ")";
-            line << ":";
-            for (const auto& p : host.open_ports) line << " " << p.port << "/" << p.service;
-            field_lines_.push_back(line.str());
-        }
-        std::string err2;
-        std::string path = store.new_capture_path("nmap", "scan", "csv", &err2);
-        if (!path.empty()) {
-            platform::export_nmap_csv(path, field_nmap_hosts_, &err2);
-            field_result_note_ = path;
-            field_record_capture(path, "nmap", "scan");
-        }
-        field_status_ = "done: " + std::to_string(field_nmap_hosts_.size()) + " hosts";
-        render();
+        field_start_nmap_scan(field_target_);
         return;
     }
 
@@ -3674,6 +3874,9 @@ void Ui::field_upload_selected() {
         vm_.set_error("no capture selected");
         return;
     }
+    if (job_) {
+        return;  // an upload is already running
+    }
     const std::string task = task_id();
     if (task.empty()) {
         vm_.set_error("open a task first");
@@ -3681,37 +3884,11 @@ void Ui::field_upload_selected() {
     }
     const std::string path = field_capture_paths_[static_cast<size_t>(field_capture_selected_)];
     const std::string name = std::filesystem::path(path).filename().string();
-    field_status_ = "uploading " + name + "..";
-    note_ = field_status_;
-    render();
-    platform::UploadCallbacks callbacks;
-    callbacks.on_progress = [this](int percent) {
-        field_status_ = "uploading.. " + std::to_string(percent) + "%";
-    };
-    auto result = platform::upload_capture_and_chat(vm_.settings().server_url, vm_.settings().token, task,
-                                                    path, "field_capture", name, true, callbacks);
-    const bool uploaded = result.ok || !result.attachment_json.empty();
-    if (uploaded) {
-        platform::CaptureStore store(platform::captures_dir());
-        if (field_capture_selected_ >= 0 && field_capture_selected_ < static_cast<int>(field_captures_.size())) {
-            store.update_synced(field_captures_[static_cast<size_t>(field_capture_selected_)].id, true, task, nullptr);
-        }
-        vm_.refresh_tasks();
-        vm_.refresh_pending();
-    }
-    if (!result.ok) {
-        if (uploaded) {
-            note_ = short_text(name, 18) + " uploaded; chat failed";
-        } else {
-            vm_.set_error("upload failed: " + short_text(result.error, 60));
-        }
-    } else {
-        note_ = short_text(name, 20) + " uploaded; chat sent";
-    }
-    render();
+    field_start_upload(task, path, name);
 }
 
 void Ui::goto_view(const std::string& name) {
+    field_join_job();
     suppress_network_ = true;
     vm_.load_demo();
     last_state_ = vm_.state();

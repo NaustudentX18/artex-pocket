@@ -172,3 +172,18 @@ TEST(json_util_helpers_work) {
     CHECK(!model::json_parse("{", nullptr, &err));
     CHECK(!err.empty());
 }
+TEST(parse_finding_uses_assets_array_when_no_scalar_asset) {
+    std::string err;
+    const std::string body =
+        R"({"id":"f-9","name":"Open redirect","severity":"low","assets":["api.lab.example.com",{"ip":"10.0.0.5"}]})";
+    auto f = model::parse_finding(body, &err);
+    CHECK(f.has_value());
+    if (f) {
+        CHECK_EQ(f->asset, std::string("api.lab.example.com, 10.0.0.5"));
+    }
+    auto legacy = model::parse_finding(R"({"id":"f-1","name":"x","asset":"https://example.com"})", &err);
+    CHECK(legacy.has_value());
+    if (legacy) {
+        CHECK_EQ(legacy->asset, std::string("https://example.com"));
+    }
+}

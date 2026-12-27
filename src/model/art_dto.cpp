@@ -155,7 +155,31 @@ FindingDto parse_finding_object(const cJSON* obj) {
     finding.summary = get_string(obj, "summary");
     finding.description = get_string(obj, "description");
     finding.task_id = json_id(cJSON_GetObjectItem(obj, "task_id"));
+    // ARTEX findings carry `assets[]` (strings or {name/ip/url} objects); older
+    // fixtures use a scalar `asset`. Show the first asset (comma list if many).
     finding.asset = get_string(obj, "asset");
+    if (finding.asset.empty()) {
+        const cJSON* assets = cJSON_GetObjectItem(obj, "assets");
+        if (cJSON_IsArray(assets)) {
+            const int count = cJSON_GetArraySize(assets);
+            for (int i = 0; i < count; ++i) {
+                const cJSON* item = cJSON_GetArrayItem(assets, i);
+                std::string label;
+                if (cJSON_IsString(item) && item->valuestring) {
+                    label = item->valuestring;
+                } else if (cJSON_IsObject(item)) {
+                    label = get_string(item, "name", get_string(item, "ip", get_string(item, "url", "")));
+                }
+                if (label.empty()) {
+                    continue;
+                }
+                if (!finding.asset.empty()) {
+                    finding.asset += ", ";
+                }
+                finding.asset += label;
+            }
+        }
+    }
     finding.confidence = get_double(obj, "confidence");
     const cJSON* evidence = cJSON_GetObjectItem(obj, "evidence");
     if (evidence) {

@@ -7,6 +7,8 @@
 
 #include <functional>
 #include <memory>
+#include <mutex>
+#include <thread>
 #include <string>
 #include <utility>
 #include <vector>
@@ -102,6 +104,32 @@ private:
     void refresh_current_page();
 
     // Field mode
+    // One background field task (scan, upload, voice upload). Runs on its own
+    // thread; the result is applied on the LVGL thread in on_tick() so the UI
+    // never blocks behind nmap/iw/btmgmt/curl.
+    struct FieldJob {
+        std::string kind;        // "wifi_scan" | "ble" | "nmap" | "upload" | "voice"
+        bool running = false;
+        int progress = -1;       // upload percent, -1 when unknown
+        std::string status;      // human text set by the worker
+        // Results (worker writes, UI thread reads after done)
+        bool ok = false;
+        std::string error;
+        std::vector<model::WifiObservation> wifi_rows;
+        std::vector<model::BleObservation> ble_rows;
+        std::vector<model::NmapHost> nmap_hosts;
+        std::string capture_path;   // CSV written by the worker
+        int percent = 0;
+        std::string attachment_name;
+        bool chat_failed = false;
+        bool uploaded_only = false;
+    };
+    void field_start_wifi_scan();
+    void field_start_ble_scan();
+    void field_start_nmap_scan(const std::string& target);
+    void field_start_upload(const std::string& task, const std::string& path, const std::string& name);
+    void field_apply_job_result();
+    void field_join_job();
     void field_open_tool(const std::string& kind);
     void field_toggle_tool();
     void field_stop_tool();
@@ -207,6 +235,12 @@ private:
     std::unique_ptr<platform::ProcessHandle> field_proc_;
     std::unique_ptr<platform::ProcessHandle> field_text_proc_;
     std::unique_ptr<platform::ProcessHandle> field_hop_proc_;
+    // Background field job (thread + shared state). Only touched on the UI
+    // thread except inside the worker lambda.
+    std::unique_ptr<FieldJob> job_;
+    std::thread job_thread_;
+    std::mutex job_mutex_;
+    bool job_done_ = false;
     bool voice_recording_ = false;
     std::unique_ptr<platform::ProcessHandle> voice_proc_;
     std::string voice_temp_path_;
